@@ -1,6 +1,15 @@
 This document explains how to use the library ag-a-la-carte.
 The library compiles with GHC version 7.8.3.
 
+The wiki is split in separate pages for each section and
+subsections.
+
+If you already know what an attribute grammar is and how it
+can be used to program tree traversals in functional
+programming, you should go directly to section
+[[2.-Defining-a-Context-Free-Grammar]].
+
+
 * Introduction to Attribute Grammars
 
 An attribute grammar consists of a context free grammar, attributes
@@ -134,7 +143,7 @@ positions, i.e. only the non-terminals of the production:
 instance Constructor Node where
   type Production Node = TREE :==> '[TREE,TREE]
 #+END_SRC
-Where ~TREE~ denotes a non-terminal and thus defined as an
+Where ~TREE~ denotes a non-terminal and is defined as an
 empty datatype:
 #+BEGIN_SRC haskell
 data TREE
@@ -336,7 +345,6 @@ instance Attribute Name where
   type Mode Name = Synthesized
   type Type Name a c n = String
   type Domain Name = Over '[DEF]
-
 
 instance Attribute Value where
   type Mode Value = Synthesized
