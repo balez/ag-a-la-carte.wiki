@@ -1,0 +1,37 @@
+#+END_SRC
+instance Bifunctor EnvI where bimap = cst3 id
+instance Bifunctor EnvS where bimap = cst3 id
+instance Bifunctor Ok where bimap = cst3 id
+instance Bifunctor Value where bimap = cst3 id
+#+BEGIN_SRC haskell
+The ~Bifunctor~ instances.
+
+#+END_SRC
+  type Domain EnvI = Over '[EXP, FACT]
+  type Type EnvI a c n = SymbolTable
+  type Mode EnvI = Inherited
+instance Attribute EnvI where
+
+  type Domain EnvS = Over '[DEFS]
+  type Type EnvS a c n = SymbolTable
+  type Mode EnvS = Synthesized
+instance Attribute EnvS where
+type SymbolTable = Map String Int
+
+  type Domain Ok = Over '[DEFS, FACT]
+  type Type Ok a c n = Bool
+  type Mode Ok = Synthesized
+instance Attribute Ok where
+
+  type Domain Value = Over '[DEF, FACT]
+  type Type Value a c n = Int
+  type Mode Value = Synthesized
+instance Attribute Value where
+
+
+  type Domain Name = Over '[DEF]
+  type Type Name a c n = String
+  type Mode Name = Synthesized
+instance Attribute Name where
+#+BEGIN_SRC haskell
+The rest of ~Attribute~ instances for the ~Desk~ grammar:

@@ -1,0 +1,35 @@
+In terms of datatypes, a production corresponds to a
+constructor. For instance, a production
+#+BEGIN_EXAMPLE
+Node : Tree -> Tree Int Tree
+#+END_EXAMPLE
+is represented in haskell with the constructor
+#+BEGIN_SRC haskell
+data Tree = ... | Node Tree Int Tree
+#+END_SRC
+In AG-a-la-carte, we use containers as the underlying
+representation. Containers allow to separate the recursive
+and non-recursive fields of a constructor.  The recursive
+fields of the ~Node~ constructor are the left and right
+subtrees, the non-recursive field is the ~Int~.  In grammar
+jargon, we would say that ~Int~ is terminal whereas ~Tree~ is
+a non-terminal.
+
+In AG-a-la-carte, we define the previous production with a
+datatype capturing the non-recursive fields:
+#+BEGIN_SRC haskell
+data Node = Node Int
+#+END_SRC
+
+And with an instance declaration that specify the recursive
+positions, i.e. only the non-terminals of the production:
+#+BEGIN_SRC haskell
+instance Constructor Node where
+  type Production Node = TREE :==> '[TREE,TREE]
+#+END_SRC
+Where ~TREE~ denotes a non-terminal and thus defined as an
+empty datatype:
+#+BEGIN_SRC haskell
+data TREE
+#+END_SRC
+

@@ -1,0 +1,19 @@
+Each child is referred to by its position in the type
+list. Here the left child is number 0 and the right child is
+number 1. We use type level numbers defined in 
+[[Language.Grammars.AGalacarte.DependentTypes.hs]]
+#+BEGIN_SRC haskell
+type N0 = Zero
+type N1 = Succ N0
+type N2 = Succ N1
+...
+#+END_SRC
+Numbers up to ~N9~ are defined.
+
+It is usually helpful to define a name for the children,
+using a type synonym. For instance:
+#+BEGIN_SRC haskell
+type LeftTree = N0
+type RightTree = N1
+#+END_SRC
+

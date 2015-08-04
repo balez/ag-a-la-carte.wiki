@@ -1,0 +1,44 @@
+We want to build expressions, made of the previously defined
+constructors. Very much like the original a-la-carte approach
+by Swierstra, we define smart constructors that take care of
+injecting the constructor into a polymorphic expression
+type. This allows to postpone the choice of the final set of
+constructors that we want to use. This can be done using the
+function ~injC~.
+#+BEGIN_SRC haskell
+print   = injC proxies Print
+add     = injC proxies Add
+fact    = injC proxies Fact
+var v   = injC proxies (Var n)
+cst n   = injC proxies (Cst n)
+defnil  = injC proxies Defnil
+defcons = injC proxies Defcons
+def x y = injC proxies (Def x y)
+#+END_SRC
+The types of those smart constructors are automaticaklly
+infered:
+#+BEGIN_SRC haskell
+print   :: (Print   :< d) => Free d x EXP -> Free d x DEFS -> Free d x PROG
+add     :: (Add     :< d) => Free d x EXP -> Free d x FACT -> Free d x EXP
+fact    :: (Fact    :< d) => Free d x FACT -> Free d x EXP
+var     :: (Var     :< d) => String -> Free d x FACT
+cst     :: (Cst     :< d) => Int -> Free d x FACT
+defnil  :: (Defnil  :< d) => Free d x DEFS
+defcons :: (Defcons :< d) => Free d x DEF -> Free d x DEFS -> Free d x DEFS
+def     :: (Def     :< d) => String -> Int -> Free d x DEF
+#+END_SRC
+The type ~Free d x n~ is an indexed free monad parameterised
+by the container ~d~, and applied to the non-terminal
+~n~. The parameter ~x~ is an indexed type of kind "* -> *".
+~Free~ is defined in
+[[Language.Grammars.AGalacarte.IndexedContainer.hs]].
+
+When building an expression, the constructors used are
+collected in its context:
+#+BEGIN_SRC haskell
+print (fact (var "x") `add` var "y" `add` cst 11)
+      (def "x" 22 `defcons` def "y" 33 `defcons` defnil)
+ :: (Print :< d, Add :< d, Fact :< d, Var :< d, Cst :< d,
+     Defnil :< d, Defcons :< d, Def :< d)
+     => Free d x PROG
+#+END_SRC

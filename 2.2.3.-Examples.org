@@ -1,0 +1,63 @@
+The mutual datatypes defined by:
+#+BEGIN_SRC haskell
+data Prog = Print Exp Defs
+data Exp  = Add Exp Fact | Fact Fact
+data Fact = Var String | Cst Int
+data Defs = Defnil | Defcons Def Defs
+data Def  = Def String Int
+#+END_SRC
+are implemented in AG-a-la-carte as follows.  First we define
+empty datatypes corresponding to the non-terminals.
+#+BEGIN_SRC haskell
+data PROG
+data EXP
+data FACT
+data DEF
+data DEFS
+#+END_SRC
+
+Then we define the constructors:
+#+BEGIN_SRC haskell
+data Print = Print
+instance Constructor Print where
+  type Production Print = PROG :==> '[EXP, DEFS]
+
+data Add = Add
+instance Constructor Add where
+  type Production Add = EXP :==> '[EXP, FACT]
+
+data Fact = Fact
+instance Constructor Fact where
+  type Production Fact = EXP :==> '[FACT]
+
+data Var = Var String
+instance Constructor Var where
+  type Production Var = FACT :==> '[]
+
+data Cst = Cst Int
+instance Constructor Cst where
+  type Production Cst = FACT :==> '[]
+
+data Defnil = Defnil
+instance Constructor Defnil where
+  type Production Defnil = DEFS :==> '[]
+
+data Defcons = Defcons
+instance Constructor Defcons where
+  type Production Defcons = DEFS :==> '[DEF, DEFS]
+
+data Def = Def String Int
+instance Constructor Def where
+  type Production Def = DEF :==> '[]
+#+END_SRC
+
+The children can be named:
+#+BEGIN_SRC haskell
+type PrintEXP  = N0
+type PrintDEFS = N1
+type AddLeft   = N0
+type AddRight  = N1
+type DefHead   = N0
+type DefTail   = N1
+type FactP     = N0
+#+END_SRC

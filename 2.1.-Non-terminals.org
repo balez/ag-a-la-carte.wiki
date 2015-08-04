@@ -1,0 +1,10 @@
+A non-terminal is defined as an empty datatype.
+Here we define five non-terminals:
+#+BEGIN_SRC haskell
+data PROG
+data EXP
+data DEF
+data DEFS
+data FACT
+#+END_SRC
+

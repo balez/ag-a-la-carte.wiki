@@ -1,0 +1,1 @@
+We will use the grammar [[Language.Grammars.AGalacarte.Examples.Desk.hs][Desk]] as a running example
