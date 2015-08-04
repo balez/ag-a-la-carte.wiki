@@ -27,7 +27,7 @@ positions, i.e. only the non-terminals of the production:
 instance Constructor Node where
   type Production Node = TREE :==> '[TREE,TREE]
 #+END_SRC
-Where ~TREE~ denotes a non-terminal and thus defined as an
+Where ~TREE~ denotes a non-terminal and is defined as an
 empty datatype:
 #+BEGIN_SRC haskell
 data TREE

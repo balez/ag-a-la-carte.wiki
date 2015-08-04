@@ -5,7 +5,6 @@ instance Attribute Name where
   type Type Name a c n = String
   type Domain Name = Over '[DEF]
 
-
 instance Attribute Value where
   type Mode Value = Synthesized
   type Type Value a c n = Int
