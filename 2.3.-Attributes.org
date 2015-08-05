@@ -1,4 +1,8 @@
-An attribute is defined as a datatype with a single
+Before writing semantics rules, we must _declare_ attributes.
+This involves declaring the name of the attribute as well as
+other properties captured by a typeclass ~Attribute~.
+
+The attribute name is defined as a datatype with a single
 constructor, acting as a label:
 #+BEGIN_SRC haskell
 data Code  = Code

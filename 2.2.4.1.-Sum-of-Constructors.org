@@ -1,0 +1,15 @@
+To instanciate a polymorphic expression to a concrete type,
+we must form a container that is the sum of individual
+constructors.
+This is done using the type ~CSum~.
+First we define a type level list with all the constructors:
+#+BEGIN_SRC haskell
+type DeskCList = '[Print, Add, Fact, Var, Cst, Defnil, Defcons, Def]
+#+END_SRC
+A concrete expression type for the previous expression is
+~Expr (CSum DeskCList)~. Note that as soon as we give a type
+concrete type to an expression, it loses a lot of
+reusability: we cannot use it with a new constructor for
+instance, and different concrete types are
+incompatible. Therefore, we will always delay the use of
+concrete types until we run the grammar.

@@ -34,3 +34,4 @@ instance Bifunctor Ok where bimap = cst3 id
 instance Bifunctor EnvS where bimap = cst3 id
 instance Bifunctor EnvI where bimap = cst3 id
 #+END_SRC
+

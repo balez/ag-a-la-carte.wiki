@@ -1,0 +1,17 @@
+So far only synthesized attributes where accessed.
+Here are two rules that use their inherited attributes:
+#+BEGIN_SRC haskell
+instance (UseI a '[EnvI]) => SRule c a Desk Ok Var where
+  srule _ i (Var name) = Map.member name (EnvI! i)
+
+instance (UseI a '[EnvI]) => SRule c a Desk Value Var where
+  srule _ i (Var name) = fromJust $ Map.lookup name (EnvI! i)
+#+END_SRC
+The inherited attributes are stored in the record ~i~, and we
+must add the constraint ~UseI a '[EnvI]~ to ensure that the
+final attribute record type includes those attributes.
+
+There is a more general constraint ~Use a '[i,j,k] '[l,m,n]~
+which imports inherited attributes ~i,j,k~ and synthesized
+attributes ~l,m,n~.
+

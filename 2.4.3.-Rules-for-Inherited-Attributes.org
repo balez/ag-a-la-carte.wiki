@@ -1,0 +1,30 @@
+Finally, we define a rule for an inherited attribute:
+#+BEGIN_SRC haskell
+instance (UseS a '[EnvS]) => IRule c a Desk EnvI Print PrintEXP where
+  irule _ i Print e d = EnvS ! d
+#+END_SRC
+The class ~IRule~ is very similar to ~SRule~, but takes an
+additional parameter corresponding to the index of the child
+for which the attribute is being defined. Here ~PrintExp~
+which is a synonym of ~N0~ designates the first child of
+~Print~.
+
+Remember that the attribute ~EnvI~ is only defined over the
+non-terminals ~EXP~ and ~FACT~, thus only children of those
+type may and need to be given a rule. In the case of ~Print~,
+the first child is ~EXP~ whereas the second is ~DEFS~, thus
+no rule is given for the second child.
+
+In our grammar, rules must also be given for both children of
+~Add~ and the only child of ~Fact~. It happens that in those
+cases, the inherited attribute is simply copied from parent
+to child. This is taken care of by the copy rule.
+
+To use the copy rule, we must import it for the specified
+attributes. This is done with the following definition:
+#+BEGIN_SRC haskell
+type instance Import Desk = 
+  '[IA Copy '[EnvI]]
+#+END_SRC
+We will say more about rule sets and importing rules in [[Rule Sets]].
+

@@ -2,7 +2,7 @@ This document explains how to use the library ag-a-la-carte.
 The library compiles with GHC version 7.8.3.
 
 The wiki is split in separate pages for each section and
-subsections.
+subsection, but is also available as a [[Single-Page]].
 
 If you already know what an attribute grammar is and how it
 can be used to program tree traversals in functional
@@ -100,7 +100,11 @@ n: A1 -> A2 A3          {path(A2) = path(A1) L
 #+END_EXAMPLE
 
 * Defining a Context Free Grammar
-We will use the grammar [[Language.Grammars.AGalacarte.Examples.Desk.hs][Desk]] as a running example
+We will use the grammar [[Language.Grammars.AGalacarte.Examples.Desk.hs][Desk]] as a running example.
+Before anything you must import the library:
+#+BEGIN_SRC haskell
+import Language.Grammars.AGalacarte
+#+END_SRC
 ** Non-terminals
 A non-terminal is defined as an empty datatype.
 Here we define five non-terminals:
@@ -278,7 +282,7 @@ print (fact (var "x") `add` var "y" `add` cst 11)
      Defnil :< d, Defcons :< d, Def :< d)
      => Free d x PROG
 #+END_SRC
-**** Sum of constructors
+**** Sum of Constructors
 To instanciate a polymorphic expression to a concrete type,
 we must form a container that is the sum of individual
 constructors.
@@ -295,7 +299,11 @@ instance, and different concrete types are
 incompatible. Therefore, we will always delay the use of
 concrete types until we run the grammar.
 ** Attributes
-An attribute is defined as a datatype with a single
+Before writing semantics rules, we must _declare_ attributes.
+This involves declaring the name of the attribute as well as
+other properties captured by a typeclass ~Attribute~.
+
+The attribute name is defined as a datatype with a single
 constructor, acting as a label:
 #+BEGIN_SRC haskell
 data Code  = Code
@@ -375,3 +383,199 @@ instance Bifunctor Ok where bimap = cst3 id
 instance Bifunctor EnvS where bimap = cst3 id
 instance Bifunctor EnvI where bimap = cst3 id
 #+END_SRC
+
+** Semantic Rules
+Semantic rules are attached to a rule set. This is a name,
+defined as a type with a single constructor. For instance:
+#+BEGIN_SRC haskell
+data Desk = Desk
+#+END_SRC
+More details are given in a dedicated section [[Rule Sets]].
+
+Now that non-terminals, constructors and attributes are
+declared, we may define the semantic rules which compute the
+values of an attribute for a particular production of the
+grammar i.e. a particular constructor.
+
+Semantic rules are defined as instances of two classes
+depending of the mode of the attribute: ~SRule~ for a
+synthesized attribute and ~IRule~ for an inherited attribute.
+
+*** Rules for Synthesized Attributes
+A ~SRule~ has five parameters: 
+#+BEGIN_SRC haskell
+instance SRule c a Desk EnvS Defnil where
+  srule _ i Defnil = Map.empty
+#+END_SRC
+The first two parameters are _always_ type variables,
+i.e. never instanciated to a concrete type. The first, ~c~,
+corresponds to the container on which the attribute grammar
+will be run: the expression type will be ~Expr c n~ for some
+non-terminal ~n~.  The second, ~a~ corresponds to the type of
+attribute record that will be used when running the grammar:
+typically it will be the product of all the attributes that
+are used in the whole computation.
+
+The second parameter is always concrete: it is the rule set
+in which this rule belongs, here ~Desk~.
+
+The last two parameters are the attribute name and the
+production name (constructor) for which this rule is
+defined. Usually those parameters are concrete types, but not
+always. When they are not concrete, we it is a generic
+rule. For instance, the ~Copy~ rule is defined for any
+attribute and any constructor.
+
+The method ~srule~ has a variable number of arguments.  The
+first three arguments are always the same: first a proxy type
+which is almost never used in the actual rule definition,
+then the record of all the inherited attributes, then the
+shape of the constructor (with all the non-recursive
+fields). After those three arguments, there is a variable
+number of remaining arguments, each of them is a record of
+the synthesized attributes for each particular child.  In the
+example above, ~Defnil~ has no child, hence ~srule~ takes no
+more arguments after the constructor's shape.
+
+Let's go through more examples.
+#+BEGIN_SRC haskell
+instance (UseS a '[Name, Value]) => SRule c a Desk EnvS Defcons where
+  srule _ i Defcons h t =
+    Map.insert (Name! h) (Value! h) (EnvS! t)
+#+END_SRC
+
+Here we define a ~Desk~ rule for the synthesized attribute
+~EnvS~, for the production ~Defcons~. Now we see the use in
+the context of the type variable `a` denoting the runtime
+attribute record type. The constraint ~UseS a '[Name, Value]~
+means that the attribute record must have two fields ~Name~
+and ~Value~ of synthesized attributes. This constraint is
+necessary because those attributes are used in the rule
+definition. Had we not written the constraint, the program
+would have been rejected with error:
+#+BEGIN_SRC haskell
+...
+    Could not deduce (a :=> Name) arising from a use of ‘!’
+    from the context (SRuleCtxt EnvS Defcons)
+...
+    Could not deduce (a :=> Value) arising from a use of ‘!’
+    from the context (SRuleCtxt EnvS Defcons)
+...
+#+END_SRC
+the constraint ~UseS a '[Name, Value]~ is simply a shortcut
+for ~(a :=> Name, a :=> Value)`.
+It should be obvious now that the operator ~(!)~ projects an
+attribute value from a record. Note that the attribute being
+defined, (here ~EnvS~) doesn't need to be given as a
+constraint, it is automatically added to the record type.
+
+The following rules have nothing new to teach.
+#+BEGIN_SRC haskell
+instance (UseS a '[Ok]) => SRule c a Desk Code Print where
+  srule _ i Print e d =
+    if Ok! d then Code! e ++ [PRINT, HALT] else [HALT]
+
+instance (UseS a '[Ok, Value]) => SRule c a Desk Code Add where
+  srule _ i Add e f =
+    if Ok! f
+    then Code! e ++ [ADD $ Value! f]
+    else [HALT]
+
+instance (UseS a '[Ok, Value]) => SRule c a Desk Code Fact where
+  srule _ i Fact f =
+    if Ok! f then [LOAD $ Value! f] else [HALT]
+
+instance SRule c a Desk Ok Cst where
+  srule _ i _ = True
+instance SRule c a Desk Ok Defnil where
+  srule _ i _ = True
+instance (UseS a '[Name, EnvS]) => SRule c a Desk Ok Defcons where
+  srule _ i Defcons h t =
+    Ok! t && not (Map.member (Name! h) (EnvS! t))
+
+instance SRule c a Desk Value Cst where
+  srule _ i (Cst x) = x
+instance SRule c a Desk Value Def where
+  srule _ i (Def name value) = value
+
+instance SRule c a Desk Name Def where
+  srule _ i (Def name value) = name
+#+END_SRC
+Note the difference between 
+#+BEGIN_SRC haskell
+  srule _ i (Def name value) = ...
+#+END_SRC
+and
+#+BEGIN_SRC  haskell
+  srule _ i Add e f = ...
+#+END_SRC
+In the first rule, ~name~ and ~values~ are data attached to the node of the tree.
+they correspond to terminals and they don't have attributes attached to them.
+Here, ~name :: String~ and ~value :: Int~.
+
+In the second rule, ~e~ and ~f~ are the records of all the
+synthesized attributes of the children of ~Add~. In this
+case, ~Add~ doesn't have any terminal data attached to it.
+
+In a case that doesn't appear in this particular grammar, we
+would have a production with both terminals and
+non-terminals. A rule would look like this:
+#+BEGIN_SRC haskell
+  srule _ i (C a b) x y = ...
+#+END_SRC
+where ~a~ and ~b~ are terminals, and ~x~, ~y~, ~z~ are the
+records of synthesized attributes attached to each
+non-terminal child of ~C~.
+
+*** Accessing Inherited Attributes
+So far only synthesized attributes where accessed.
+Here are two rules that use their inherited attributes:
+#+BEGIN_SRC haskell
+instance (UseI a '[EnvI]) => SRule c a Desk Ok Var where
+  srule _ i (Var name) = Map.member name (EnvI! i)
+
+instance (UseI a '[EnvI]) => SRule c a Desk Value Var where
+  srule _ i (Var name) = fromJust $ Map.lookup name (EnvI! i)
+#+END_SRC
+The inherited attributes are stored in the record ~i~, and we
+must add the constraint ~UseI a '[EnvI]~ to ensure that the
+final attribute record type includes those attributes.
+
+There is a more general constraint ~Use a '[i,j,k] '[l,m,n]~
+which imports inherited attributes ~i,j,k~ and synthesized
+attributes ~l,m,n~.
+
+*** Rules for Inherited Attributes
+Finally, we define a rule for an inherited attribute:
+#+BEGIN_SRC haskell
+instance (UseS a '[EnvS]) => IRule c a Desk EnvI Print PrintEXP where
+  irule _ i Print e d = EnvS ! d
+#+END_SRC
+The class ~IRule~ is very similar to ~SRule~, but takes an
+additional parameter corresponding to the index of the child
+for which the attribute is being defined. Here ~PrintExp~
+which is a synonym of ~N0~ designates the first child of
+~Print~.
+
+Remember that the attribute ~EnvI~ is only defined over the
+non-terminals ~EXP~ and ~FACT~, thus only children of those
+type may and need to be given a rule. In the case of ~Print~,
+the first child is ~EXP~ whereas the second is ~DEFS~, thus
+no rule is given for the second child.
+
+In our grammar, rules must also be given for both children of
+~Add~ and the only child of ~Fact~. It happens that in those
+cases, the inherited attribute is simply copied from parent
+to child. This is taken care of by the copy rule.
+
+To use the copy rule, we must import it for the specified
+attributes. This is done with the following definition:
+#+BEGIN_SRC haskell
+type instance Import Desk = 
+  '[IA Copy '[EnvI]]
+#+END_SRC
+We will say more about rule sets and importing rules in [[Rule Sets]].
+
+** Attribute Sets
+
+** Rule Sets
