@@ -1,4 +1,4 @@
 The generic rules for macros are implemented in
-[[Language.Grammars.AGalacarte.Rule.Macro]].
+[[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/Rule/Macro.hs][Macro]]
 There is an example of using macros in
-[[Language.Grammars.AGalacarte.Examples.Desk]].
+[[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/Examples/Desk.hs][Desk]].

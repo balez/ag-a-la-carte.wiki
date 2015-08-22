@@ -1,4 +1,4 @@
-The module [[Language.Grammars.AGalacarte.Attribute]] is explained.
+The module [[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/Attribute.hs][Attribute]] is explained.
 
 When executing an attribute grammar, many attributes are usually computed.
 They are gathered in a record.

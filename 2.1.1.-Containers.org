@@ -1,4 +1,4 @@
-The file [[Language.Grammars.AGalacarte.IndexedContainer]]
+The file [[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/IndexedContainer.hs][IndexedContainer]]
 contains the definitions.
 
 A container is captured by the following type-class:
@@ -15,7 +15,7 @@ the list of non-terminals ~p~ corresponds to the types of the
 children for that node. The non-terminal ~n~ corresponds to
 the non-terminal of that node.
 
-~TList~ is defined in [[Language.Grammars.AGalacarte.DependentTypes]]
+~TList~ is defined in [[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/DependentTypes.hs][DependentTypes]]
 #+BEGIN_SRC haskell
 data TList t where
   TNil :: TList '[]
@@ -34,7 +34,7 @@ data Ext (c :: [*] -> * -> *)
 The type ~Prod ts x~ corresponds to the product of ~x k~
 where the indices ~k~ are taken from the list ~ts~. This
 dependent type is defined in
-[[Language.Grammars.AGalacarte.Product]]:
+[[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/Product.hs][Product]]:
 #+BEGIN_SRC haskell
 data Prod (cs :: [u]) (el :: u -> *) where
   (:.) :: el c -> Prod cs el -> Prod (c ': cs) el

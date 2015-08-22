@@ -1,5 +1,5 @@
 The type class ~IRule~ and ~SRule~ are defined in the module
-[[Language.Grammars.AGalacarte.Core]]. They allow us to define a
+[[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/Core.hs][Core]] They allow us to define a
 semantic rule for an inherited or synthesized attribute.
 
 Each of ~IRule~ and ~SRule~ has two methods, only one of
@@ -14,7 +14,7 @@ class SRuleCtxt l c => SRule d a (g :: *) l c where
   srulev :: SRuleMethodCtxt l c d a => d :# a :# g :# l :# c :#N -> SynV c d a l
 #+END_SRC
 The first argument is a proxy list, defined in
-[[Language.Grammars.AGalacarte.Proxy]] as a polykinded type:
+[[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/Proxy.hs][Proxy]] as a poly-kinded type:
 #+BEGIN_SRC haskell
 data P (t :: k) = P
 data (a :: k) :# t = P a :# t
@@ -36,7 +36,7 @@ type SynC c d a l =
   Curry (ChildDom c) (Rec a d S)
         (Type l a d (Index c))
 #+END_SRC
-The type ~Curry~ is defined in [[Language.Grammars.AGalacarte.Product]]:
+The type ~Curry~ is defined in [[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/Product.hs][Product]]:
 #+BEGIN_SRC haskell
 type family Curry ts x r where
   Curry '[] x r = r

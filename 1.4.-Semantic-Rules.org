@@ -3,7 +3,7 @@ defined as a type with a single constructor. For instance:
 #+BEGIN_SRC haskell
 data Desk = Desk
 #+END_SRC
-More details are given in a dedicated section [[Rule Sets]].
+More details are given in a dedicated section [[1.6.-Namespaces,-Rule-Sets.org][Rule Sets]].
 
 Now that non-terminals, constructors and attributes are
 declared, we may define the semantic rules which compute the

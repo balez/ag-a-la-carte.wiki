@@ -25,5 +25,5 @@ attributes. This is done with the following definition:
 #+BEGIN_SRC haskell
 type instance Import Desk = '[IA Copy '[EnvI]]
 #+END_SRC
-We will say more about rule sets and importing rules in [[Rule Sets]].
+We will say more about rule sets and importing rules in [[1.6.-Namespaces,-Rule-Sets.org][Rule Sets]].
 

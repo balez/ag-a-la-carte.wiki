@@ -1,7 +1,7 @@
 Each child is referred to by its position in the type
 list. Here the left child is number 0 and the right child is
 number 1. We use type level numbers defined in 
-[[Language.Grammars.AGalacarte.DependentTypes.hs]]
+[[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/DependentTypes.hs][DependentTypes]]
 #+BEGIN_SRC haskell
 type N0 = Zero
 type N1 = Succ N0

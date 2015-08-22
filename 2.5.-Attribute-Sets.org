@@ -1,7 +1,7 @@
 To build a concrete attribute grammar, we must specify which
 attributes will be computed.
-This is implemented in [[Language.Grammars.AGalacarte.Core]].
-The goal is to build a value of type AG as explained in [[Attribute Grammar Computation]].
+This is implemented in [[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/Core.hs][Core]].
+The goal is to build a value of type AG as explained in [[2.3.-Attribute-Grammar-Computation.org][Attribute Grammar Computation]].
 We never do that directly,
 instead we build values of the abstract type ~PFrag~ which are
 partial attribute grammars:

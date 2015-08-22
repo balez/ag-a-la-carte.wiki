@@ -33,8 +33,7 @@ The type of an attribute depends on three parameters:
 - ~a~ :: is the type of the attribute record that will be
          used when running the grammar. Usually we do not use
          this parameter, it is however very useful to program
-         generic rules as in [[Language.Grammars.AGalacarte.Rule.Macro.hs]].
-
+         generic rules as in [[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/Rule/Macro.hs][Macro]].
 - ~c~ :: is the container on which the grammar will be run.
 - ~n~ :: is the non-terminal at which this attribute is instanciated.
 

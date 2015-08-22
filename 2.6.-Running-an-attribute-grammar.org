@@ -1,4 +1,4 @@
-As explained in [[Attribute Sets]], to run an attribute grammar we must
+As explained in [[2.5.-Attribute-Sets.org][Attribute Sets]], to run an attribute grammar we must
 build a value of type ~PFrag~ and use the function:
 #+BEGIN_SRC haskell
 run :: (Rules i s c c a' g) =>
@@ -9,7 +9,7 @@ The constraint ~Rules i s c c a' g~ ensures that the necessary semantic rules ar
 all the attributes in records ~i~ (inherited) and ~s~ (synthesized) for all the constructors
 in the container ~c~ in the rule-set ~g~.
 
-Let see the example from [[Language.Grammars.AGalacarte.Examples.Desk]]
+Let see the example from [[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/Examples/Desk.hs][Desk]]
 An attriubte set is defined:
 #+BEGIN_SRC haskell
 deskF envi = envi `asAttr` EnvI & Code & EnvS & Ok & Name & Value

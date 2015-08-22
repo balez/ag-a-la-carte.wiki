@@ -9,7 +9,7 @@ subsection, but is also available as a [[Single-Page]].
 
 
 * Tutorial
-We will use the grammar [[Language.Grammars.AGalacarte.Examples.Desk.hs][Desk]] as a running example.
+We will use the grammar [[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/Examples/Desk.hs][Desk]] as a running example.
 Before anything you must import the library:
 #+BEGIN_SRC haskell
 import Language.Grammars.AGalacarte
@@ -66,7 +66,7 @@ data TREE
 Each child is referred to by its position in the type
 list. Here the left child is number 0 and the right child is
 number 1. We use type level numbers defined in 
-[[Language.Grammars.AGalacarte.DependentTypes.hs]]
+[[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/DependentTypes.hs][DependentTypes]]
 #+BEGIN_SRC haskell
 type N0 = Zero
 type N1 = Succ N0
@@ -179,8 +179,7 @@ def     :: (Def     :< d) => String -> Int -> Free d x DEF
 The type ~Free d x n~ is an indexed free monad parameterised
 by the container ~d~, and applied to the non-terminal
 ~n~. The parameter ~x~ is an indexed type of kind "* -> *".
-~Free~ is defined in
-[[Language.Grammars.AGalacarte.IndexedContainer.hs]].
+~Free~ is defined in [[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/IndexedContainer.hs][IndexedContainer]].
 
 When building an expression, the constructors used are
 collected in its context:
@@ -243,8 +242,7 @@ The type of an attribute depends on three parameters:
 - ~a~ :: is the type of the attribute record that will be
          used when running the grammar. Usually we do not use
          this parameter, it is however very useful to program
-         generic rules as in [[Language.Grammars.AGalacarte.Rule.Macro.hs]].
-
+         generic rules as in [[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/Rule/Macro.hs][Macro]].
 - ~c~ :: is the container on which the grammar will be run.
 - ~n~ :: is the non-terminal at which this attribute is instanciated.
 
@@ -299,7 +297,7 @@ defined as a type with a single constructor. For instance:
 #+BEGIN_SRC haskell
 data Desk = Desk
 #+END_SRC
-More details are given in a dedicated section [[Rule Sets]].
+More details are given in a dedicated section [[1.6.-Namespaces,-Rule-Sets.org][Rule Sets]].
 
 Now that non-terminals, constructors and attributes are
 declared, we may define the semantic rules which compute the
@@ -482,7 +480,7 @@ attributes. This is done with the following definition:
 #+BEGIN_SRC haskell
 type instance Import Desk = '[IA Copy '[EnvI]]
 #+END_SRC
-We will say more about rule sets and importing rules in [[Rule Sets]].
+We will say more about rule sets and importing rules in [[1.6.-Namespaces,-Rule-Sets.org][Rule Sets]].
 
 ** Attribute Sets
 In order to run an attribute grammar, we must specify
@@ -704,7 +702,7 @@ Please read "[[http://www.cs.nott.ac.uk/~txa/publ/ICont.pdf][Indexed Containers]
 a detailed presentation of indexed containers in type theory.
 Here we give a representation of decidable containers in Haskell.
 *** Containers
-The file [[Language.Grammars.AGalacarte.IndexedContainer]]
+The file [[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/IndexedContainer.hs][IndexedContainer]]
 contains the definitions.
 
 A container is captured by the following type-class:
@@ -721,7 +719,7 @@ the list of non-terminals ~p~ corresponds to the types of the
 children for that node. The non-terminal ~n~ corresponds to
 the non-terminal of that node.
 
-~TList~ is defined in [[Language.Grammars.AGalacarte.DependentTypes]]
+~TList~ is defined in [[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/DependentTypes.hs][DependentTypes]]
 #+BEGIN_SRC haskell
 data TList t where
   TNil :: TList '[]
@@ -740,7 +738,7 @@ data Ext (c :: [*] -> * -> *)
 The type ~Prod ts x~ corresponds to the product of ~x k~
 where the indices ~k~ are taken from the list ~ts~. This
 dependent type is defined in
-[[Language.Grammars.AGalacarte.Product]]:
+[[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/Product.hs][Product]]:
 #+BEGIN_SRC haskell
 data Prod (cs :: [u]) (el :: u -> *) where
   (:.) :: el c -> Prod cs el -> Prod (c ': cs) el
@@ -841,7 +839,7 @@ instance (c :< f, Container c') => c :< (c' :+: f) where
   inj = InR . inj
 #+END_SRC
 ** Attributes and Records
-The module [[Language.Grammars.AGalacarte.Attribute]] is explained.
+The module [[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/Attribute.hs][Attribute]] is explained.
 
 When executing an attribute grammar, many attributes are usually computed.
 They are gathered in a record.
@@ -1006,7 +1004,7 @@ the type of a child.
 
 ** Semantic Rules
 The type class ~IRule~ and ~SRule~ are defined in the module
-[[Language.Grammars.AGalacarte.Core]]. They allow us to define a
+[[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/Core.hs][Core]] They allow us to define a
 semantic rule for an inherited or synthesized attribute.
 
 Each of ~IRule~ and ~SRule~ has two methods, only one of
@@ -1021,7 +1019,7 @@ class SRuleCtxt l c => SRule d a (g :: *) l c where
   srulev :: SRuleMethodCtxt l c d a => d :# a :# g :# l :# c :#N -> SynV c d a l
 #+END_SRC
 The first argument is a proxy list, defined in
-[[Language.Grammars.AGalacarte.Proxy]] as a polykinded type:
+[[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/Proxy.hs][Proxy]] as a poly-kinded type:
 #+BEGIN_SRC haskell
 data P (t :: k) = P
 data (a :: k) :# t = P a :# t
@@ -1043,7 +1041,7 @@ type SynC c d a l =
   Curry (ChildDom c) (Rec a d S)
         (Type l a d (Index c))
 #+END_SRC
-The type ~Curry~ is defined in [[Language.Grammars.AGalacarte.Product]]:
+The type ~Curry~ is defined in [[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/Product.hs][Product]]:
 #+BEGIN_SRC haskell
 type family Curry ts x r where
   Curry '[] x r = r
@@ -1053,8 +1051,8 @@ type family Curry ts x r where
 ** Attribute Sets
 To build a concrete attribute grammar, we must specify which
 attributes will be computed.
-This is implemented in [[Language.Grammars.AGalacarte.Core]].
-The goal is to build a value of type AG as explained in [[Attribute Grammar Computation]].
+This is implemented in [[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/Core.hs][Core]].
+The goal is to build a value of type AG as explained in [[2.3.-Attribute-Grammar-Computation.org][Attribute Grammar Computation]].
 We never do that directly,
 instead we build values of the abstract type ~PFrag~ which are
 partial attribute grammars:
@@ -1170,7 +1168,7 @@ renaming_example f a b c d m n =
 #+END_SRC
 
 ** Running an attribute grammar
-As explained in [[Attribute Sets]], to run an attribute grammar we must
+As explained in [[2.5.-Attribute-Sets.org][Attribute Sets]], to run an attribute grammar we must
 build a value of type ~PFrag~ and use the function:
 #+BEGIN_SRC haskell
 run :: (Rules i s c c a' g) =>
@@ -1181,7 +1179,7 @@ The constraint ~Rules i s c c a' g~ ensures that the necessary semantic rules ar
 all the attributes in records ~i~ (inherited) and ~s~ (synthesized) for all the constructors
 in the container ~c~ in the rule-set ~g~.
 
-Let see the example from [[Language.Grammars.AGalacarte.Examples.Desk]]
+Let see the example from [[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/Examples/Desk.hs][Desk]]
 An attriubte set is defined:
 #+BEGIN_SRC haskell
 deskF envi = envi `asAttr` EnvI & Code & EnvS & Ok & Name & Value
@@ -1210,6 +1208,6 @@ runDeskG prog = Code ! run Desk (deskF attrTrivial) exp
 
 ** Macros
 The generic rules for macros are implemented in
-[[Language.Grammars.AGalacarte.Rule.Macro]].
+[[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/Rule/Macro.hs][Macro]]
 There is an example of using macros in
-[[Language.Grammars.AGalacarte.Examples.Desk]].
+[[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/Examples/Desk.hs][Desk]].

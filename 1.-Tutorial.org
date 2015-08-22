@@ -1,4 +1,4 @@
-We will use the grammar [[Language.Grammars.AGalacarte.Examples.Desk.hs][Desk]] as a running example.
+We will use the grammar [[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/Examples/Desk.hs][Desk]] as a running example.
 Before anything you must import the library:
 #+BEGIN_SRC haskell
 import Language.Grammars.AGalacarte

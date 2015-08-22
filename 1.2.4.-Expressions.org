@@ -30,8 +30,7 @@ def     :: (Def     :< d) => String -> Int -> Free d x DEF
 The type ~Free d x n~ is an indexed free monad parameterised
 by the container ~d~, and applied to the non-terminal
 ~n~. The parameter ~x~ is an indexed type of kind "* -> *".
-~Free~ is defined in
-[[Language.Grammars.AGalacarte.IndexedContainer.hs]].
+~Free~ is defined in [[https://github.com/balez/ag-a-la-carte/blob/master/Language/Grammars/AGalacarte/IndexedContainer.hs][IndexedContainer]].
 
 When building an expression, the constructors used are
 collected in its context:
