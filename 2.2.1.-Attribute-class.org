@@ -1,0 +1,85 @@
+An attribute is declared by defining a label, which is simply a type with a single constructor, like:
+#+BEGIN_SRC haskell
+data Ok = Ok
+#+END_SRC
+And then giving an ~Attribute~ instance to the label.
+#+BEGIN_SRC haskell
+class (Bifunctor l) => Attribute (l :: *) where
+  type Mode l :: I_S
+  type Type l (a :: [*])           -- list of attribute labels
+              (c :: [*] -> * -> *) -- container
+              (n :: *)             -- non-terminal
+  type Domain l :: Dom [*]
+
+type SynAttr l = (Attribute l, Mode l ~ S)
+type InhAttr l = (Attribute l, Mode l ~ I)
+#+END_SRC
+The superclass ~Bifunctor~ will be explained later.
+
+The mode of an attribute specifies wether it will be inherited or synthesized:
+#+BEGIN_SRC haskell
+data I_S = I | S
+type family I_S_Dual (t :: I_S) where
+  I_S_Dual I = S
+  I_S_Dual S = I
+#+END_SRC
+
+An attribute is parameterised by its label ~l~, the list of
+attributes and container with which the grammar will be
+executed, the current mode of computation (inherited or
+synthesized) and the current non-terminal.
+
+There are two cases: either the mode of the attribute
+corresponds to the current mode in which case the attribute
+holds a value of type ~AttrFamNCase l a c n~, otherwise the
+modes are dual and no value is held by the attribute.
+#+BEGIN_SRC haskell
+data Attr l (a :: [*]) c s n where
+  Attr :: Attribute l => AttrFamNCase l a c n -> Attr l a c (Mode l) n
+  AttrDual :: Attribute l => Attr l a c (I_S_Dual (Mode l)) n
+#+END_SRC
+
+To explain the type ~AttrFamNCase~, we must start with the
+family ~Fam~ parameterised with the domain of definition of
+an attribute. An attribute may have different types for
+different non-terminals. Its domain is either ~Over~ a list
+of non-terminals, meaning the attribute will be trivial (a
+value of type ~()~) for all the non-terminals outside the
+domain, or alternatively, the domain may be
+~Everywhere~. Those types are lifed using the option
+~DataKinds~ from the type:
+#+BEGIN_SRC haskell
+data Dom list = Over list | Everywhere
+#+END_SRC
+
+Now the type ~Fam p n~ (misnamed) simply computes ~Type' n~ when ~n~ is in the domain ~p~,
+or ~Const3 ()~ otherwise (the trivial case).
+#+BEGIN_SRC haskell
+type family Fam (p :: Dom [*]) n where
+  Fam Everywhere n = Type' n
+  Fam (Over '[]) n = Const3 ()
+  Fam (Over (n ': p)) n = Type' n
+  Fam (Over (m ': p)) n = Fam (Over p) n
+#+END_SRC
+The type ~Type'~ simply reorders the parameter of the associated type ~Type~
+(given with an ~Attribute~ instance).
+#+BEGIN_SRC haskell
+newtype Type' n c a l = Type {fromType :: Type l a c n}
+#+END_SRC
+We can now explain the type ~AttrFamNCase~:
+#+BEGIN_SRC haskell
+type AttrFamNCase l a c n = FamNCase (Domain l) n c a l
+type FamNCase r n c a l = (FamCase r n, Fam r n c a l)
+#+END_SRC
+An ~FamCase~ is a gadt defining the derivation trees of the
+family ~Fam~. This derivation tree is used for dependent
+type programming.
+#+BEGIN_SRC haskell
+data FamCase p n where
+  FamEverywhere :: FamCase Everywhere n
+  FamEmpty :: FamCase (Over '[]) n
+  FamEqual :: FamCase (Over (n ': p)) n
+  FamDisj :: (Fam (Over (m ': p)) n ~ Fam (Over p) n) =>
+    FamCase (Over p) n -> FamCase (Over (m ': p)) n
+#+END_SRC
+

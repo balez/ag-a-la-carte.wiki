@@ -1,0 +1,43 @@
+The file [[Language.Grammars.AGalacarte.IndexedContainer]]
+contains the definitions.
+
+A container is captured by the following type-class:
+#+BEGIN_SRC haskell
+class Container (c :: [*] -> * -> *) where
+  container :: c p n -> TList p
+#+END_SRC
+A container ~c~ is parameterised by a list of non-terminals
+~p~ and a non-terminal ~n~. The type-class method ~container~
+provides a proof that the type list is indeed a list.  A
+value of type ~c p n~ is usually called a _shape_ in the
+literature, corresponding to the labelled node of a tree.
+the list of non-terminals ~p~ corresponds to the types of the
+children for that node. The non-terminal ~n~ corresponds to
+the non-terminal of that node.
+
+~TList~ is defined in [[Language.Grammars.AGalacarte.DependentTypes]]
+#+BEGIN_SRC haskell
+data TList t where
+  TNil :: TList '[]
+  TCons :: P t -> TList ts -> TList (t ': ts)
+#+END_SRC
+
+The extension of a container takes a shape and a list of
+children.  It is an indexed functor: mapping an indexed set
+~x :: * -> *~ to an indexed set ~Ext c x :: * -> *~.
+#+BEGIN_SRC haskell
+data Ext (c :: [*] -> * -> *)
+         (x :: * -> *)
+         (i :: *) where
+  (:-) :: c ts i -> Prod ts x -> Ext c x i
+#+END_SRC
+The type ~Prod ts x~ corresponds to the product of ~x k~
+where the indices ~k~ are taken from the list ~ts~. This
+dependent type is defined in
+[[Language.Grammars.AGalacarte.Product]]:
+#+BEGIN_SRC haskell
+data Prod (cs :: [u]) (el :: u -> *) where
+  (:.) :: el c -> Prod cs el -> Prod (c ': cs) el
+  E :: Prod '[] el
+#+END_SRC
+

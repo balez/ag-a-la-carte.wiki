@@ -1,0 +1,36 @@
+By renaming an attribute, one can inherit all its rules and override
+
+Here is an example where attributes ~Ok~ and ~EnvI~ are renamed.
+#+BEGIN_SRC haskell
+data Ok' = Ok'
+instance Attribute Ok' where
+  type Mode Ok' = Mode Ok
+  type Type Ok' a c n = Type Ok a c n
+  type Domain Ok' = Domain Ok
+instance Bifunctor Ok' where
+  bimap (_ :# p) = bimap ((P :: P Ok) :# p)
+instance Coerce Ok' Ok where
+  coerce _ = id
+instance Coerce Ok Ok' where
+  coerce _ = id
+
+data EnvI' = EnvI'
+instance Attribute EnvI' where
+  type Mode EnvI' = Mode EnvI
+  type Type EnvI' a c n = Type EnvI a c n
+  type Domain EnvI' = Domain EnvI
+instance Bifunctor EnvI' where
+  bimap (_ :# p) = bimap ((P :: P EnvI) :# p)
+instance Coerce EnvI' EnvI where
+  coerce _ = id
+instance Coerce EnvI EnvI' where
+  coerce _ = id
+
+renameDeskF envi =
+  deskF envi `renaming` (Ok |-> Ok' . EnvI |-> EnvI')
+  where infixr 8 .
+        (.) = (Prelude..)
+
+runRenameDeskG prog = Code ! run Desk (renameDeskF attrTrivial) exp
+  where exp = progE prog
+#+END_SRC

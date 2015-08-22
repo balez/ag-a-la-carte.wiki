@@ -1,9 +1,0 @@
-
-An attribute grammar consists of a context free grammar, attributes
-and semantics rules.
-
-The context free grammar defines a language whose sentences
-can be associated to trees reflecting the process of parsing.
-The semantic rules specify the computation of attributes to
-be associated to each node of the tree.
-

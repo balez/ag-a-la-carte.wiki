@@ -1,0 +1,45 @@
+The computation of an attribute grammar is given by the following data:
+#+BEGIN_SRC haskell
+data AG c i s r = AG
+ { grule :: forall n . AGRule c i s r n
+ , groot :: s r -> i r
+ }
+#+END_SRC
+where ~c~ is the container, ~i~ and ~s~ the types of
+inherited and synthesized attributes, ~r~ is the non-terminal
+for the root of the tree. This non-terminal is usually called
+the start symbol. The component ~groot~ determines the
+inherited attribute of the root which can circularly depend
+on the computation of the synthesized attributes of the root
+whose value is obtained after executing the grammar.
+
+The component ~grule~ gives the computation rules that happen
+locally at each node of the parse tree:
+#+BEGIN_SRC haskell
+type AGRule c i s r n = forall p.
+  c p n -> LocAttrs p i s n -> LocAttrs p s i n
+#+END_SRC
+
+The type ~c p n~ gives the shape of a node: it identifies a
+production and contains the data of the terminals on the
+right hand side of that production.
+
+The type ~LocAttrs p a b n~ contains the attributes locally
+associated to the node: one attribute of type ~a n~ for the left hand side
+and attributes of type ~Prod p b~ for the right hand side. Remember that ~Prod p b~ is 
+the product of all ~b k~ for ~k~ in the list ~p~.
+#+BEGIN_SRC haskell
+data LocAttrs child_index node_type child_type n =
+  LocAttrs (node_type n) (Prod child_index child_type)
+#+END_SRC
+
+Therefore the ~AGRule~ takes an inherited attribute and the
+synthesized attributes of the children and returns a
+synthesized attribute and the inherited attributes of the
+children.
+
+This characterisation of attribute grammar is strongly typed:
+Not only the number of children is enforced for different
+productions, but also, the type of an attribute may depend on
+the type of a child.
+

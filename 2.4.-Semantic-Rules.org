@@ -1,16 +1,45 @@
-Semantic rules are attached to a rule set. This is a name,
-defined as a type with a single constructor. For instance:
+The type class ~IRule~ and ~SRule~ are defined in the module
+[[Language.Grammars.AGalacarte.Core]]. They allow us to define a
+semantic rule for an inherited or synthesized attribute.
+
+Each of ~IRule~ and ~SRule~ has two methods, only one of
+which is necessary, since they both have a default definition
+in terms of the other. One definition takes a product of
+attributes the other is defined as the curried version of the
+first.
+
 #+BEGIN_SRC haskell
-data Desk = Desk
+class SRuleCtxt l c => SRule d a (g :: *) l c where
+  srule :: SRuleMethodCtxt l c d a => d :# a :# g :# l :# c :#N -> SynC c d a l
+  srulev :: SRuleMethodCtxt l c d a => d :# a :# g :# l :# c :#N -> SynV c d a l
 #+END_SRC
-More details are given in a dedicated section [[Rule Sets]].
+The first argument is a proxy list, defined in
+[[Language.Grammars.AGalacarte.Proxy]] as a polykinded type:
+#+BEGIN_SRC haskell
+data P (t :: k) = P
+data (a :: k) :# t = P a :# t
+#+END_SRC
+~srule~ then takes the record of inherited attributes, the shape of the constructor and
 
-Now that non-terminals, constructors and attributes are
-declared, we may define the semantic rules which compute the
-values of an attribute for a particular production of the
-grammar i.e. a particular constructor.
-
-Semantic rules are defined as instances of two classes
-depending of the mode of the attribute: ~SRule~ for a
-synthesized attribute and ~IRule~ for an inherited attribute.
+#+BEGIN_SRC haskell
+type SynV c d a l =
+  Rec a d I (Index c) ->           -- record of inherited attributes
+  c ->                             -- constructor
+  Prod (ChildDom c) (Rec a d S) -> -- synthesized attributes, one record for each child
+  (Type l a d (Index c))           -- result: the synthesized attribute
+#+END_SRC
+The curried version:
+#+BEGIN_SRC haskell
+type SynC c d a l =
+  Rec a d I (Index c) ->
+  c ->
+  Curry (ChildDom c) (Rec a d S)
+        (Type l a d (Index c))
+#+END_SRC
+The type ~Curry~ is defined in [[Language.Grammars.AGalacarte.Product]]:
+#+BEGIN_SRC haskell
+type family Curry ts x r where
+  Curry '[] x r = r
+  Curry (t ': ts) x r = x t -> Curry ts x r
+#+END_SRC
 

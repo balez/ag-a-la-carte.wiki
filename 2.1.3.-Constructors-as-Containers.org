@@ -1,0 +1,28 @@
+We define the containers independently for each constructor,
+this allows us to combine them however we want.
+
+A constructor container ~C t~ has a list of children ~ChildDom t~ and
+builds a non-terminal ~Index t~. 
+#+BEGIN_SRC haskell
+data C t p n where
+  C :: t -> C t (ChildDom t) (Index t)
+#+END_SRC
+The container ~C t~ allows us to define the node shape ~t~ as
+a datatype and provide the list of children and the non-terminal as associated types
+to the class ~Constructor~:
+#+BEGIN_SRC haskell
+data Arr a b = a :==> b
+class (IsList (ChildDom p)) => Constructor p where
+  type Production p :: Arr * [*]
+
+type family Lhs (production :: Arr * [*]) where
+  Lhs (a :==> b) = a
+
+type family Rhs (production :: Arr * [*]) where
+  Rhs (a :==> b) = b
+
+type Index t = Lhs (Production t)
+type ChildDom t = Rhs (Production t)
+
+type Children c = Prod (ChildDom c)
+#+END_SRC

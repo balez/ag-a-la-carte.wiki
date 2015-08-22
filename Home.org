@@ -1,12 +1,10 @@
 This document explains how to use the library ag-a-la-carte.
-The library compiles with GHC version 7.8.3.
-
 The wiki is split in separate pages for each section and
 subsection, but is also available as a [[Single-Page]].
 
-If you already know what an attribute grammar is and how it
-can be used to program tree traversals in functional
-programming, you should go directly to section
-[[2.-Defining-a-Context-Free-Grammar]].
+
+ - Note :: The library compiles with GHC version 7.8.3.
+    and often necessitates a deep context-stack, this is specified to GHC using the option
+    ~-fcontext-stack=number~. Usually 40 is enough.
 
 

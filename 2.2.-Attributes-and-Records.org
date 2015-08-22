@@ -1,0 +1,4 @@
+The module [[Language.Grammars.AGalacarte.Attribute]] is explained.
+
+When executing an attribute grammar, many attributes are usually computed.
+They are gathered in a record.

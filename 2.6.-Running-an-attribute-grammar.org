@@ -1,0 +1,38 @@
+As explained in [[Attribute Sets]], to run an attribute grammar we must
+build a value of type ~PFrag~ and use the function:
+#+BEGIN_SRC haskell
+run :: (Rules i s c c a' g) =>
+  g -> PFrag i s c a' a a n -> Expr c n -> Rec a c 'S n
+run g f = runAG $ ag $ fromPFrag f (proxy g)
+#+END_SRC
+The constraint ~Rules i s c c a' g~ ensures that the necessary semantic rules are defined for
+all the attributes in records ~i~ (inherited) and ~s~ (synthesized) for all the constructors
+in the container ~c~ in the rule-set ~g~.
+
+Let see the example from [[Language.Grammars.AGalacarte.Examples.Desk]]
+An attriubte set is defined:
+#+BEGIN_SRC haskell
+deskF envi = envi `asAttr` EnvI & Code & EnvS & Ok & Name & Value
+#+END_SRC
+It's type is inferred by GHC:
+#+BEGIN_SRC haskell
+deskF
+  :: Container c =>
+     Attr EnvI r c 'I n
+     -> PFrag
+          '[EnvI] -- inherited attributes needed
+          '[Code, EnvS, Ok, Name, Value] -- synthesized attributes needed
+          c
+          r
+          r
+          '[EnvI, Code, EnvS, Ok, Name, Value] -- attributes produced
+          n
+#+END_SRC
+The concrete rules are only fixed when 
+we run the grammar: it fixes the rules' namespace to ~Desk~ and
+the container to ~DeskC~.
+#+BEGIN_SRC haskell
+runDeskG prog = Code ! run Desk (deskF attrTrivial) exp
+  where exp = progE prog
+#+END_SRC
+

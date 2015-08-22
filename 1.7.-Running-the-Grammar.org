@@ -1,0 +1,32 @@
+The function ~run~ takes a rule set, an attribute set, an
+expression and returns a record of the synthesized
+attributes.
+
+For example, the grammar given by the rule set ~Desk~ and the
+attribute set ~deskF attrTrivial~ is run on the expression ~progE prog~.
+#+BEGIN_SRC haskell
+runDeskG prog = Code ! run Desk (deskF attrTrivial) exp
+  where exp = progE prog
+
+deskF envi = envi `asAttr` EnvI & Code & EnvS & Ok & Name & Value
+#+END_SRC
+
+Here, we run the grammar given by rules ~PP1~ with synthesized attribute
+~Fmts~ and inherited attribute ~PageWidth~ initialised to ~w~.
+#+BEGIN_SRC haskell
+pp1 w pp =
+  Fmts ! run PP1 (Fmts & w `as` PageWidth) pp
+#+END_SRC
+
+Here the grammar given by rules in namespace ~PP2~.
+#+BEGIN_SRC haskell
+pp2 w pp =
+  Fmts ! run PP2 (Fmts & (w,w) `as` Frame & MinLL & MinW) pp
+#+END_SRC
+
+Note that the rules in ~PP2~ require all those attributes to
+be imported. For instance, the rule for ~Fmts~ on constructor
+~Text~ requires the attribute ~Frame~ to be defined. If we
+didn't provide it in the attribute set, the application of
+the function ~run~ wouldn't type check.
+

@@ -1,0 +1,7 @@
+The type instance ~Default~ allows us to inherit all the
+rules from another rule set. The rules are then overridden by any rules in the import list,
+and then by any concrete ~SRule~ and ~IRule~ instances for ~Desk~.
+#+BEGIN_SRC haskell
+type instance Default Desk = Copy
+#+END_SRC
+

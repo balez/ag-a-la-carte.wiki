@@ -1,0 +1,8 @@
+The library is based on indexed containers as a generic
+representation of mutually recursive datatypes.
+Mutually recursive datatypes faithfully represent the parse
+trees of context-free grammars.
+
+Please read "[[http://www.cs.nott.ac.uk/~txa/publ/ICont.pdf][Indexed Containers]]" by Altenkirch and Morris for
+a detailed presentation of indexed containers in type theory.
+Here we give a representation of decidable containers in Haskell.

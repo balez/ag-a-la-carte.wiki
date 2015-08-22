@@ -1,0 +1,26 @@
+An attribute record is parameterised with a list of attribute labels
+~a~, a container ~c~, a mode ~s~ and a non-terminal ~n~.
+#+BEGIN_SRC haskell
+data Rec
+   (a :: [*])           -- list of attribute labels
+   (c :: [*] -> * -> *) -- container
+   (s :: I_S)           -- mode
+   n                    -- non-terminal
+ where
+   InhRec :: RecF a a c I n -> Rec a c I n
+   SynRec :: RecF a a c S n -> Rec a c S n
+#+END_SRC
+The type ~Rec~ fixes the parameter ~a~ of ~RecF~. 
+~RecF~ is a product of attributes which collects their labels.
+#+BEGIN_SRC haskell
+data RecF
+    (l :: [*])           -- list of attributes being built
+    (a :: [*])           -- final list of attributes
+    (c :: [*] -> * -> *) -- container
+    (s :: I_S)           -- mode
+    (n :: *)             -- non-terminal
+  where
+    (:&) :: Attr h a c s n -> RecF t a c s n -> RecF (h ': t) a c s n
+    X :: RecF '[] a c s n
+#+END_SRC
+

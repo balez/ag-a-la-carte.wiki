@@ -1,0 +1,27 @@
+Semantic rules are given for each constructor (corresponding
+to a single production of the grammar) and for each attribute
+independently. In order to constitute a whole attribute
+grammar, we must gather all those rules. This is the purpose
+of a rule set. Rule sets are given a name and are used very
+much like namespaces or modules: we can import rules from
+different rule sets in a new one, and add new rules to it.
+
+Rule sets are implemented using Haskell type class system,
+extended by GHC with multiple parameters and overlapping
+instances. To name a rule set, we define a type with a single
+constructor, for instance:
+#+BEGIN_SRC haskell
+data Desk = Desk
+#+END_SRC
+
+Each semantic rule is defined as an instance either of the
+class ~SRule~ or ~IRule~ for synthesized or inherited
+attributes respectively. Each of those classes is
+parameterised by a namespace.
+For instance, the following defines a rule in the namespace
+~Desk~:
+#+BEGIN_SRC haskell
+instance SRule c a Desk Value Cst where
+  srule _ i (Cst x) = x
+#+END_SRC
+

@@ -1,0 +1,5 @@
+This reference, very much incomplete, is only a guide to
+understand the implementation of the library. Inevitably the
+reader will need to consult the source code to find the
+missing pieces.
+

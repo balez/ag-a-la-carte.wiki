@@ -1,0 +1,42 @@
+In order to run an attribute grammar, we must specify
+the set of attributes that must be computed. This is done using 
+the overloaded operator ~&~:
+#+BEGIN_SRC haskell
+deskF envi = envi `asAttr` EnvI & Code & EnvS & Ok & Name & Value
+#+END_SRC
+Inherited attributes like ~EnvI~ must be initialised. This is
+the purpose of ~asAttr~ and ~as~ functions.
+
+A singleton attribute set is defined with the function
+~frag~. We used to call attribute sets _grammar fragments_.
+
+The type of the attribute set ~deskF~ previously defined is inferred to:
+#+BEGIN_SRC haskell
+deskF
+  :: Container c =>
+     Attr EnvI r c 'I n
+     -> PFrag
+          '[EnvI] -- inherited attributes
+          '[Code, EnvS, Ok, Name, Value] -- synthesized attributes
+          c -- the container
+          r -- attribute record
+          r -- attribute record
+          '[EnvI, Code, EnvS, Ok, Name, Value]
+          n
+#+END_SRC
+
+The argument of type ~Attr EnvI r c 'I n~ corresponds to the
+initial value of the inherited attribute ~EnvI~.
+It is a complex dependent type whose meaning will be
+explained in the implementation section.
+
+
+The type ~PFrag i s c a r f n~ has the following parameters:
+ - i :: list of attribute labels that must have a IRule instance
+ - s :: list of attribute labels that must have a SRule instance
+ - c :: container of the expression on which the grammar is ultimately run
+ - a :: attribute record on which the rules of i and s lists must apply
+ - r :: the renamed attribute record which will be used in practice
+ - f :: the attributes computed by this fragment
+ - n :: the non-terminal of the expression on which to run this fragment.
+

@@ -1,0 +1,35 @@
+To reuse a fragment more than once in a AG, we must rename
+the attributes it uses and produces. Otherwise the leftmost
+in the attribute record will override its homonyms.
+
+The operator ~(|->)~ renames one attribute in an attribute set.
+#+BEGIN_SRC haskell
+(|->) :: (RenameCtxt l l' r r' f f', Container c) =>
+  l -> l' ->
+  PFrag i s c a r  f :->
+  PFrag i s c a r' f'
+#+END_SRC
+The context ~RenameCtxt~ is a constraint synonym.
+#+BEGIN_SRC haskell
+type RenameCtxt l l' r r' f f' =
+  ( ModifyBothWays l l' r r'
+  , Modify l l' f f'
+  , Attribute l
+  , Attribute l'
+  , Mode l ~ Mode l'
+  , RecBifunctor r
+  , RecBifunctor r'
+  , RecBifunctor f'
+  , Exchange l l')
+#+END_SRC
+Typically we use the renaming operator in combination with function composition.
+we must lower the precedence of the composition operator
+to avoid parentheses around |-> pairs when composing them.
+This is done as a local binding in the following example.
+#+BEGIN_SRC haskell
+renaming_example f a b c d m n =
+  f `renaming`  (a |-> b . c |-> d . m |-> n)
+  where infixr 8 .
+        (.) = (Prelude..)
+#+END_SRC
+

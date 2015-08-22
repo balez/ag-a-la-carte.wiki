@@ -1,1 +1,82 @@
+To build a concrete attribute grammar, we must specify which
+attributes will be computed.
+This is implemented in [[Language.Grammars.AGalacarte.Core]].
+The goal is to build a value of type AG as explained in [[Attribute Grammar Computation]].
+We never do that directly,
+instead we build values of the abstract type ~PFrag~ which are
+partial attribute grammars:
+#+BEGIN_SRC haskell
+newtype PFrag i s c a r f n = PFrag {fromPFrag :: forall g .
+  Rules i s c c a g => P g -> Frag c r f n}
+#+END_SRC
+The type parameters are:
+ - i :: list of attribute labels that must have a IRule instance
+ - s :: list of attribute labels that must have a SRule instance
+ - c :: container of the expression on which the grammar is ultimately run
+ - a :: attribute record on which the rules of i and s lists must apply
+ - r :: the renamed attribute record which will be used in practice
+ - f :: the attributes computed by this fragment
+ - n :: the non-terminal of the expression on which to run this fragment.
+
+The type ~Frag~ is similar to ~AG~ except that what is
+computed is a partial record which can be extended (type
+~RecF~).
+#+BEGIN_SRC haskell
+data Frag c l l' r = Frag
+ { frule :: forall n . IFrag c l l' n
+ , froot :: Rec l c S r -> RecF l' l c I r
+ }
+type IFrag c a af n = forall p.
+  c p n -> LocAttrs p (Rec a c I) (Rec a c S) n
+        -> LocAttrs p (RecF af a c S) (RecF af a c I) n
+
+#+END_SRC
+We can run an attribute grammar when the set of attributes parameters is equal to the set of 
+attributes that are computed by the fragment:
+#+BEGIN_SRC haskell
+run :: (Rules i s c c a' g) =>
+  g -> PFrag i s c a' a a n -> Expr c n -> Rec a c 'S n
+run g f = runAG $ ag $ fromPFrag f (proxy g)
+#+END_SRC
+
+~PFrag~ is an abstract type, we build values using the functions:
+~frag~ and ~pglue~.
+~frag~ is a method of ~MkFrag~ which allows many things to be coerced to ~PFrag~:
+
+ - a synthesized attribute label
+ - an inherited attribute value
+ - an initialisation function for an inherited attribute, that can depend on the synthesized attributes of the root.
+ - a PFrag
+
+The function ~pglue~ combines two ~PFrag~: it is the union of two sets of attributes.
+#+BEGIN_SRC haskell
+pglue ::
+  ( AppendRecF f1 f2
+  , IsList i1, IsList i2, IsList s1) =>
+  PFrag i1 s1 c a r f1 n ->
+  PFrag i2 s2 c a r f2 n ->
+  PFrag (i1 :++ i2) (s1 :++ s2) c a r (f1 :++ f2) n
+#+END_SRC
+
+The operator ~&~ combines ~PFrag~.
+#+BEGIN_SRC haskell
+x & y = frag x `pglue` frag y
+#+END_SRC
+
+For inherited attributes we may use the functions ~asAttr~
+and ~as~ to unambiguously determine the attribute label.
+#+BEGIN_SRC haskell
+asAttr :: Attr l a c s n -> l -> Attr l a c s n
+x `asAttr` t = x
+#+END_SRC
+Most of the time, we will use ~as~: it takes the attribute
+value and label to build an attribute.
+#+BEGIN_SRC haskell
+as ::
+  ( AttrCaseOf l n
+  , AttrDefined l n
+  ) =>
+  Type l a c n -> l -> Attr l a c (Mode l) n
+x `as` t = attr x `asAttr` t
+#+END_SRC
 

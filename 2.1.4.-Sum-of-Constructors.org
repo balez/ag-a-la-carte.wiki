@@ -1,0 +1,46 @@
+Typically a container will be a sum of constructors.
+#+BEGIN_SRC haskell
+type family CSum ts where
+  CSum '[] = EmptyC
+  CSum (t ': ts) = C t :+: CSum ts
+#+END_SRC
+#+BEGIN_SRC haskell
+data EmptyC (ts :: [*]) (n :: *) -- empty container
+
+data (:+:) (f :: j -> k -> *)
+           (g :: j -> k -> *)
+           (x :: j)
+           (y :: k)
+  = InL (f x y) | InR (g x y) deriving (Read,Show)
+
+sumElim :: (f e i -> r) -> (g e i -> r) -> (f :+: g) e i -> r
+sumElim l r = \case
+  InL x -> l x
+  InR x -> r x
+#+END_SRC
+
+We define type classes ~:<<~ and ~:<~ to automatically inject
+a constructor into a container (usually a sum of constructors).
+This technique is adapted from Swierstra's datatypes a-la-carte:
+#+BEGIN_SRC haskell
+class (Constructor f, Container g) => f :<< g where
+  prj :: g e i -> Maybe (e :~: ChildDom f, f)
+
+class (f :<< g) => f :< g where
+  inj :: f -> g (ChildDom f) (Index f)
+
+instance Constructor c => c :<< C c where
+  prj (C x) = Just (Refl, x)
+instance Constructor c => c :< C c where
+  inj = C
+
+instance (Constructor c, Container f) => c :<< (C c :+: f) where
+  prj = sumElim prj (const Nothing)
+instance (Constructor c, Container f) => c :< (C c :+: f) where
+  inj = InL . inj
+
+instance (c :<< f, Container c') => c :<< (c' :+: f) where
+  prj = sumElim (const Nothing) prj
+instance (c :< f, Container c') => c :< (c' :+: f) where
+  inj = InR . inj
+#+END_SRC

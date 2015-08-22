@@ -1,0 +1,53 @@
+This is done by defining a type instance for the type family
+~Import~.  It must be a type level list whose elements are
+import clauses.  An import clause is one of three types:
+
+- ~IA n '[a1, a2, a3, ...]~ :: to import all the rules from
+     rule set ~n~ for the attributes ~a1~, ~a2~, ~a3~, ...
+     and _any_ constructor.
+
+- ~IC~ n '[c1, c2, c3, ...]~ :: to import all the rules from
+     rule set ~n~ for the constructors ~c1~, ~c2~, ~c3~, ...
+     and _any_ attribute.
+
+- ~IAC n '[a1, a2, a3, ...] '[c1, c2, c3, ...]~ to import all
+  the rules defined for any of the couples of attributes and
+  constructors ~a_i~ and ~c_j~ given in the type lists.
+
+Here we import no rule:
+#+BEGIN_SRC haskell
+type instance Import Desk = '[]
+#+END_SRC
+
+Here we import all the rules from ~Copy~ for the attribute
+~Macro Twice'~, al the rules from ~Macros~ for the
+constructor ~Twice'~ and all the rules specified in the import clauses
+~DeskAspect~ and ~UtilsAspect~
+#+BEGIN_SRC haskell
+type instance Import DeskExt =
+  '[ IA Copy '[Macro Twice']
+   , IC Macros '[Twice']
+   , DeskAspect
+   , UtilsAspect]
+#+END_SRC
+
+The following import clause will import all the rules defined
+for the given list of attributes and _any_ constructor.
+#+BEGIN_SRC haskell
+type DeskAspect =
+  IA Desk '[Code, EnvS, Ok, Value, Name, EnvI]
+#+END_SRC
+
+The types ~IA~, ~IC~ and ~IAC~ have full-length synonyms:
+~Match_Attributes~, ~Match_Contructors~, ~Match_Both~,
+allowing for a more explicit style:
+#+BEGIN_SRC haskell
+Desk `Match_Attributes` '[Code, EnvS, Ok, Value, Name, EnvI]
+#+END_SRC
+
+Since we use overloaded instances to implement the namespace
+system, the order of import clauses matters: the list is read
+left to right, and the first matching rule override all the
+subsequent ones. The imported rules can always be overriden
+by specific rules given in the namespace.
+

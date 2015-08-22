@@ -1,0 +1,16 @@
+Semantic rules are attached to a rule set. This is a name,
+defined as a type with a single constructor. For instance:
+#+BEGIN_SRC haskell
+data Desk = Desk
+#+END_SRC
+More details are given in a dedicated section [[Rule Sets]].
+
+Now that non-terminals, constructors and attributes are
+declared, we may define the semantic rules which compute the
+values of an attribute for a particular production of the
+grammar i.e. a particular constructor.
+
+Semantic rules are defined as instances of two classes
+depending of the mode of the attribute: ~SRule~ for a
+synthesized attribute and ~IRule~ for an inherited attribute.
+

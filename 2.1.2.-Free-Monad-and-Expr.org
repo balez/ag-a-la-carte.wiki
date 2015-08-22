@@ -1,0 +1,16 @@
+We define a tree type whose leafs are given by the type
+parameter ~x~ and the nodes by the container ~c~. Each node
+specifies the types of its children thanks to the type list ~ts~.
+#+BEGIN_SRC haskell
+data Free (c :: [*] -> * -> *) x n where
+  Return :: x n -> Free c x n
+  InFree :: c ts n -> Prod ts (Free c x) -> Free c x n
+#+END_SRC
+
+The type of expressions with the container signature is obtained by
+using the empty indexed type as the type of leafs:
+#+BEGIN_SRC haskell
+type Expr c = Free c Empty
+data Empty n -- empty indexed type
+#+END_SRC
+
