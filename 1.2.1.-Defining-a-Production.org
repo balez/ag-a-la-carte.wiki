@@ -20,6 +20,7 @@ datatype capturing the non-recursive fields:
 #+BEGIN_SRC haskell
 data Node = Node Int
 #+END_SRC
+This datatype is called the /shape/ of the production, using the terminology of containers.
 
 And with an instance declaration that specify the recursive
 positions, i.e. only the non-terminals of the production:
@@ -32,4 +33,3 @@ empty datatype:
 #+BEGIN_SRC haskell
 data TREE
 #+END_SRC
-

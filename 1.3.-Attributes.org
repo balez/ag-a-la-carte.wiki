@@ -1,4 +1,4 @@
-Before writing semantics rules, we must _declare_ attributes.
+Before writing semantic rules, we must _declare_ attributes.
 This involves declaring the name of the attribute as well as
 other properties captured by a typeclass ~Attribute~.
 
@@ -12,17 +12,15 @@ data Ok    = Ok
 data EnvS  = EnvS
 data EnvI  = EnvI
 #+END_SRC
-Then we must make that type an instance of the class
-~Attribute~. This class has three associated types that
-specify the mode of computation: it can be inherited or
-synthesized, the type and domain of the attribute, which
-we'll explain shortly.
+Then we must make that type an instance of the class ~Attribute~. This class has three associated types that specify the computation mode, the type and the domain of the attribute, which we'll explain shortly.
 #+BEGIN_SRC haskell
 instance Attribute Code where
   type Mode Code = Synthesized
   type Type Code a c n = [Instr]
   type Domain Code = Over '[PROG, EXP]
 #+END_SRC
+The computation mode specifies whether the attribute can be inherited or synthesized.
+
 The domain of an attribute is the set of non-terminals over
 which it is defined. It is given as a type list as above, or
 can be the special value ~Everywhere~ meaning that it is
@@ -38,9 +36,8 @@ The type of an attribute depends on three parameters:
 - ~n~ :: is the non-terminal at which this attribute is instanciated.
 
 Finally it is necessary to add an instance of ~Bifunctor~
-which is used when we want to inherit all the rules
+which is used when we want to reuse all the rules
 associated with an attribute (renaming).
 #+BEGIN_SRC haskell
 instance Bifunctor Name where bimap = cst3 id
 #+END_SRC
-
