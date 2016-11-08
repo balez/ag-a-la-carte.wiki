@@ -28,7 +28,7 @@ deskF
           '[EnvI, Code, EnvS, Ok, Name, Value] -- attributes produced
           n
 #+END_SRC
-The concrete rules are only fixed when 
+The concrete rules are only fixed when
 we run the grammar: it fixes the rules' namespace to ~Desk~ and
 the container to ~DeskC~.
 #+BEGIN_SRC haskell

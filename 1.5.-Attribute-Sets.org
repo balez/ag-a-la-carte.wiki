@@ -1,5 +1,5 @@
 In order to run an attribute grammar, we must specify
-the set of attributes that must be computed. This is done using 
+the set of attributes that must be computed. This is done using
 the overloaded operator ~&~:
 #+BEGIN_SRC haskell
 deskF envi = envi `asAttr` EnvI & Code & EnvS & Ok & Name & Value

@@ -26,7 +26,7 @@ right hand side of that production.
 
 The type ~LocAttrs p a b n~ contains the attributes locally
 associated to the node: one attribute of type ~a n~ for the left hand side
-and attributes of type ~Prod p b~ for the right hand side. Remember that ~Prod p b~ is 
+and attributes of type ~Prod p b~ for the right hand side. Remember that ~Prod p b~ is
 the product of all ~b k~ for ~k~ in the list ~p~.
 #+BEGIN_SRC haskell
 data LocAttrs child_index node_type child_type n =

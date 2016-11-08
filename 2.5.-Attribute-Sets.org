@@ -31,7 +31,7 @@ type IFrag c a af n = forall p.
         -> LocAttrs p (RecF af a c S) (RecF af a c I) n
 
 #+END_SRC
-We can run an attribute grammar when the set of attributes parameters is equal to the set of 
+We can run an attribute grammar when the set of attributes parameters is equal to the set of
 attributes that are computed by the fragment:
 #+BEGIN_SRC haskell
 run :: (Rules i s c c a' g) =>

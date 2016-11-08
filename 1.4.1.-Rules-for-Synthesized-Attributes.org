@@ -18,9 +18,9 @@ in which this rule belongs, here ~Desk~.
 The last two parameters are the attribute name and the
 production name (constructor) for which this rule is
 defined. Usually those parameters are concrete types, but not
-always. When they are not concrete, we call such a rule a generic
-rule. For instance, the ~Copy~ rule is defined for any
-attribute and any constructor.
+always. When they are not concrete, we call such a rule a
+generic rule. For instance, the ~Copy~ rule is defined for
+any attribute and any constructor.
 
 The method ~srule~ has a variable number of arguments.  The
 first three arguments are always the same: first a proxy type
@@ -122,3 +122,4 @@ non-terminals. Such a rule would look like this:
 where ~a~ and ~b~ are terminals, and ~x~, ~y~, ~z~ are the
 records of synthesized attributes attached to each
 non-terminal child of ~C~.
+

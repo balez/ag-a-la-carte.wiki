@@ -10,7 +10,7 @@ data Rec
    InhRec :: RecF a a c I n -> Rec a c I n
    SynRec :: RecF a a c S n -> Rec a c S n
 #+END_SRC
-The type ~Rec~ fixes the parameter ~a~ of ~RecF~. 
+The type ~Rec~ fixes the parameter ~a~ of ~RecF~.
 ~RecF~ is a product of attributes which collects their labels.
 #+BEGIN_SRC haskell
 data RecF

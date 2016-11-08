@@ -2,7 +2,7 @@ We define the containers independently for each constructor,
 this allows us to combine them however we want.
 
 A constructor container ~C t~ has a list of children ~ChildDom t~ and
-builds a non-terminal ~Index t~. 
+builds a non-terminal ~Index t~.
 #+BEGIN_SRC haskell
 data C t p n where
   C :: t -> C t (ChildDom t) (Index t)
